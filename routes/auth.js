@@ -68,26 +68,17 @@ router.post('/login', async (req, res) => {
     try {
         const { phone, password } = req.body;
 
-        // Check for user
-        const user = await User.findOne({ phone } || { email }).select('+password');
+        const user = await User.findOne({ phone });
 
         if (!user) {
             return res.status(401).json({ message: 'Invalid phone or password' });
         }
 
-        // // Check if role matches
-        // if (user.role !== role) {
-        //     return res.status(401).json({ message: `Please login as ${user.role}` });
-        // }
-
-        // Check password
-        const isMatch = await user.comparePassword(password);
-
-        if (!isMatch) {
+        // ❌ NO bcrypt
+        if (user.password !== password) {
             return res.status(401).json({ message: 'Invalid phone or password' });
         }
 
-        // Get additional info for doctor
         let additionalInfo = {};
         if (user.role === 'doctor') {
             const doctor = await Doctor.findOne({ userId: user._id });
@@ -108,11 +99,13 @@ router.post('/login', async (req, res) => {
             },
             token: generateToken(user._id)
         });
+
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error', error: error.message });
     }
 });
+
 
 
 router.get('/me', async (req, res) => {

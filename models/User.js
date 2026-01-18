@@ -18,7 +18,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Please provide a password'],
         minlength: 6,
-        select: false
     },
     phone: {
         type: String,
@@ -26,7 +25,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['patient', 'doctor', 'admin', 'staff'],
+        enum: ['patient', 'doctor', 'admin', 'receptionist'],
         default: 'patient'
     },
     createdAt: {
@@ -37,16 +36,16 @@ const userSchema = new mongoose.Schema({
 
 
 // Methods remain the same
-userSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) {
-        next()
-    }
-    const salt = await bcrypt.genSalt(10)
-    this.password = await bcrypt.hash(this.password, salt)
-})
+// userSchema.pre('save', async function (next) {
+// if (!this.isModified('password')) {
+// next()
+// }
+// const salt = await bcrypt.genSalt(10)
+// this.password = await bcrypt.hash(this.password, salt)
+// })
 
-userSchema.methods.comparePassword = async function (enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.password)
-}
+// userSchema.methods.comparePassword = async function (enteredPassword) {
+// return await bcrypt.compare(enteredPassword, this.password)
+// }
 
 export default mongoose.model('User', userSchema)

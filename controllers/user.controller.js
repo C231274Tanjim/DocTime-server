@@ -31,7 +31,7 @@ export const updateProfile = async (req, res) => {
 
 export const changePassword = async (req, res) => {
     const user = await User.findById(req.user.id).select('+password')
-    const isMatch = await user.comparePassword(req.body.currentPassword)
+    const isMatch = await user(req.body.currentPassword)
     if (!isMatch) return res.status(401).json({ message: 'Wrong password' })
 
     user.password = req.body.newPassword
